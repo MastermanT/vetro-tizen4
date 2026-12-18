@@ -42,7 +42,8 @@ function collectFiles() {
     let names = ['config.xml', 'index.html', 'icon.png', 'native/TvState.dll', 'native/TvState.runtimeconfig.json',
         'native/dock/tvlauncher-dotnet.dll', 'native/dock/tvlauncher-dotnet.runtimeconfig.json',
         'native/dock/tvlauncher-dotnet-2.0.dll', 'native/dock/tvlauncher-dotnet-2.0.runtimeconfig.json',
-        'native/tuner/vetro-tuner.dll', 'native/tuner/vetro-tuner.runtimeconfig.json'].concat(
+        'native/tuner/vetro-tuner.dll', 'native/tuner/vetro-tuner.runtimeconfig.json',
+        'native/uinput/uinject.dll', 'native/uinput/uinject.deps.json', 'native/uinput/uinject.runtimeconfig.json'].concat(
         fs.readdirSync(path.join(__dirname,'service')).filter(name => name.endsWith('.js')).sort().map(name => 'service/' + name));
     if (publicOnly) names = names.filter(name => !name.startsWith('native/'));
     const metadata = Object.assign({}, require('./service/build-info.js'));
