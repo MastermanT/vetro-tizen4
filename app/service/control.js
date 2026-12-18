@@ -32,8 +32,33 @@ var KEYS = [
 var KEY_SET = {};
 KEYS.forEach(function (k) { KEY_SET[k] = true; });
 
+// Tizen 4 (Kant-M2) sets have no /usr/bin/input_keyevent: a key goes through
+// the small /dev/uinput helper in native/uinput (uinject.dll) run by the TV's
+// own corerun when that tool is missing. Its numbers are Tizen's keymap codes
+// (keycode - 8): volume up/down/mute are 68/67/66 and Home is 63, not the
+// Linux evdev ones (113..115 are NoSymbol there).
+var fs = require('fs');
+var path = require('path');
+var UINPUT_CODES = {
+    XF86AudioRaiseVolume: 68, XF86AudioLowerVolume: 67, XF86AudioMute: 66,
+    XF86AudioPlay: 200, XF86AudioPause: 201, XF86AudioStop: 166,
+    XF86PlayBack: 244, XF86AudioRewind: 168, XF86AudioForward: 519,
+    XF86AudioNext: 208, XF86AudioPrev: 518,
+    XF86PowerOff: 116, XF86Home: 63, XF86Back: 1, XF86Exit: 174,
+    XF86Menu: 396, XF86SysMenu: 125, XF86Info: 188,
+    XF86ChannelList: 65, XF86ChannelGuide: 130,
+    XF86DiscretSourceTV: 376, XF86DiscretHDMI1: 363, XF86DiscretHDMI2: 364,
+    XF86DiscretHDMI3: 365, XF86DiscretHDMI4: 380,
+    Up: 103, Down: 108, Left: 105, Right: 106, Return: 28,
+    '0': 11, '1': 2, '2': 3, '3': 4, '4': 5, '5': 6, '6': 7, '7': 8, '8': 9, '9': 10
+};
+var UINPUT_DLL = path.join(__dirname, '..', 'native', 'uinput', 'uinject.dll');
+var UINPUT_RUN = '/usr/share/dotnet/corerun -c /usr/share/dotnet/shared/Microsoft.NETCore.App/2.0.0 ' + UINPUT_DLL + ' ';
+var UINPUT = !fs.existsSync('/usr/bin/input_keyevent') && fs.existsSync(UINPUT_DLL) && fs.existsSync('/usr/share/dotnet/corerun');
+
 function injectCommand(key) {
     if (!KEY_SET[key]) return null;
+    if (UINPUT && Object.prototype.hasOwnProperty.call(UINPUT_CODES, key)) return UINPUT_RUN + UINPUT_CODES[key];
     return '/usr/bin/input_keyevent ' + key;
 }
 
